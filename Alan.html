@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title id="main-title">金庸小說數位化研究 - CHIN9901</title>
+    <style>
+        :root { --paper: #fdf6e3; --ink: #2c2c2c; --accent: #5c3d2e; --hacker: #00ff41; }
+        .dark-theme { --paper: #1a1a1a; --ink: #d1d1d1; --accent: #a67c52; }
+        body, html { margin: 0; padding: 0; height: 100%; width: 100%; background: var(--paper); font-family: serif; overflow: hidden; transition: 0.3s; }
+        
+        /* 首頁小說 */
+        #novel-page { height: 100vh; overflow-y: auto; padding: 35px 25px; box-sizing: border-box; -webkit-overflow-scrolling: touch; }
+        .academic-h { border-bottom: 2px solid var(--accent); margin-bottom: 20px; }
+        .trigger-key { cursor: pointer; color: var(--accent); font-weight: bold; border-bottom: 1px dashed; }
+        .ctrl-btn { background: #eee; border: 1px solid #999; padding: 5px 10px; border-radius: 6px; font-size: 11px; margin-top: 10px; }
+
+        /* 計算機鎖 */
+        #calc-lock { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #000; z-index: 200000; padding: 50px 20px; box-sizing: border-box; }
+        #calc-display { background: #333; color: #fff; font-size: 40px; text-align: right; padding: 20px; border-radius: 10px; margin-bottom: 20px; font-family: monospace; }
+        .calc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+        .calc-btn { background: #444; color: #fff; border: none; padding: 20px; border-radius: 50%; font-size: 20px; }
+        .calc-btn.op { background: #f39c12; }
+
+        /* 秘密基地 */
+        #secret-base { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #fff; z-index: 99999; }
+        #console-bar { height: 35px; background: #111; color: var(--hacker); font-family: monospace; display: flex; align-items: center; justify-content: space-between; padding: 0 15px; font-size: 10px; }
+        #viewport { width: 100%; height: calc(100% - 105px); border: none; display: none; }
+        
+        /* PDF 與 金庸偽裝層 */
+        #pdf-viewer { width: 100%; height: calc(100% - 105px); background: #525659; overflow-y: auto; padding: 20px; box-sizing: border-box; }
+        .pdf-page { background: white; width: 100%; max-width: 800px; margin: 0 auto 20px; padding: 50px; box-shadow: 0 5px 15px rgba(0,0,0,0.3); color: #333; }
+
+        /* 底部導航欄 */
+        #dock { position: fixed; bottom: 12px; left: 8px; right: 8px; height: 70px; background: rgba(15,15,15,0.95); backdrop-filter: blur(10px); border-radius: 22px; display: flex; align-items: center; justify-content: space-around; padding: 0 5px; border: 1px solid #333; }
+        .tab { color: #fff; font-size: 9px; text-align: center; flex: 1; cursor: pointer; }
+        .tab b { display: block; font-size: 18px; margin-bottom: 2px; font-style: normal; }
+        #quick-exit { position: fixed; right: 15px; bottom: 110px; width: 45px; height: 45px; background: rgba(0,0,0,0.4); color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; z-index: 100001; }
+    </style>
+</head>
+<body ondblclick="panic()">
+
+    <div id="novel-page">
+        <div class="academic-h">
+            <h1 onclick="showCalc()">《<span class="trigger-key">天龍</span>八部》文本研究精要</h1>
+            <button class="ctrl-btn" onclick="document.body.classList.toggle('dark-theme')">🌙 模式</button>
+            <button class="ctrl-btn" onclick="triggerCrash()">⚠️ 系統狀態</button>
+        </div>
+        <div style="font-size:18px; line-height:1.8; color:var(--ink); text-align: justify;">
+            【第一章：青衫磊落險峰行】<br>
+            青光閃動，一柄青鋼劍倏地刺出，指向中年漢子左肩，使劍少年不等劍招變老，腕抖劍斜，劍鋒已削向那漢子右頸。那漢子大駭，待要向後躲閃，已然不及。這少年劍招凌厲，實是罕見，段譽坐在席上，看得清楚，不由得暗自點頭。這少年名叫龔光傑，是無量劍派「東宗」門下弟子。無量劍派與神農幫的紛爭，便由此而起。段譽一介書生，本不欲捲入江湖紛爭，卻因好奇心起，誤入無量山石洞。墮入谷底後，段譽竟未氣絕，見到石洞隱蔽處有白玉神像，態擬仙凡，栩栩如生。他在神像前連磕三千個響頭，終得「北冥神功」與「凌波微步」秘笈。下山途中，段譽巧遇黑衣少女木婉清，木婉清曾立誓，第一個見到她容貌的男子，若不殺他，便要嫁他。隨後段譽返回大理，卻在天龍寺遭遇大輪明王鳩摩智，開啟了整部《天龍八部》波瀾壯闊的武俠篇章。
+        </div>
+    </div>
+
+    <!-- 計算機鎖 -->
+    <div id="calc-lock">
+        <div id="calc-display">0</div>
+        <div class="calc-grid">
+            <button class="calc-btn" onclick="calcInput('7')">7</button><button class="calc-btn" onclick="calcInput('8')">8</button><button class="calc-btn" onclick="calcInput('9')">9</button><button class="calc-btn op">÷</button>
+            <button class="calc-btn" onclick="calcInput('4')">4</button><button class="calc-btn" onclick="calcInput('5')">5</button><button class="calc-btn" onclick="calcInput('6')">6</button><button class="calc-btn op">×</button>
+            <button class="calc-btn" onclick="calcInput('1')">1</button><button class="calc-btn" onclick="calcInput('2')">2</button><button class="calc-btn" onclick="calcInput('3')">3</button><button class="calc-btn op">-</button>
+            <button class="calc-btn" onclick="calcClear()">C</button><button class="calc-btn" onclick="calcInput('0')">0</button><button class="calc-btn" onclick="verifyCalc()">=</button><button class="calc-btn op">+</button>
+        </div>
+    </div>
+
+    <div id="secret-base">
+        <div id="quick-exit" onclick="panic()">×</div>
+        <div id="console-bar"><span>● STATUS: FULL_VAULT_OPEN</span><span>時長: <span id="timer">00:00</span></span></div>
+        
+        <iframe id="viewport" src="about:blank" referrerpolicy="no-referrer"></iframe>
+        
+        <div id="pdf-viewer">
+            <div class="pdf-page">
+                <h2 style="text-align:center">金庸文學研究文獻彙整</h2>
+                <hr>
+                <p><b>收錄範圍：</b> 飛雪連天射白鹿，笑書神俠倚碧鴛。包含《鹿鼎記》、《射鵰英雄傳》等十四部作品之電子副本與學術對照表。</p>
+                <p style="color:#666">（點擊下方「全集」按鈕即可在不留記錄的情況下進入閱讀區）</p>
+            </div>
+        </div>
+
+        <div id="dock">
+            <div class="tab" onclick="showPDF()"><b>📚</b>課文</div>
+            <div class="tab" onclick="go('http://jinyongwang.com')"><b>📜</b>全集</div>
+            <div class="tab" onclick="go('https://baidu.com')"><b>🐾</b>百度</div>
+            <div class="tab" onclick="jump('https://google.com')"><b>🔍</b>Google</div>
+            <div class="tab" onclick="jump('https://bilibili.com')"><b>📺</b>B站</div>
+            <div class="tab" onclick="jump('https://douyin.com')"><b>🎵</b>抖音</div>
+            <div class="tab" onclick="go('https://wikipedia.org')"><b>📖</b>維基</div>
+            <button onclick="panic()" style="background:#d93025; color:#fff; border:none; border-radius:10px; padding:10px;">撤退</button>
+        </div>
+    </div>
+
+    <script>
+        let clock, sec = 0, input = "";
+        function showCalc() { document.getElementById('calc-lock').style.display = 'block'; }
+        function calcInput(n) { input += n; document.getElementById('calc-display').innerText = input; }
+        function calcClear() { input = ""; document.getElementById('calc-display').innerText = "0"; }
+        function verifyCalc() { if (input === "123") { document.getElementById('calc-lock').style.display = 'none'; launch(); } else { calcClear(); } }
+        
+        function launch() {
+            document.getElementById('secret-base').style.display = 'block';
+            document.getElementById('main-title').innerText = "高級中學數學 - 練習冊";
+            clock = setInterval(() => { sec++; let m = Math.floor(sec/60).toString().padStart(2,'0'), s = (sec%60).toString().padStart(2,'0'); document.getElementById('timer').innerText = `${m}:${s}`; }, 1000);
+            showPDF();
+        }
+
+        function jump(u) { window.location.href = u; }
+        function go(u) {
+            document.getElementById('pdf-viewer').style.display = 'none';
+            document.getElementById('viewport').style.display = 'block';
+            document.getElementById('viewport').src = u;
+        }
+        function showPDF() { 
+            document.getElementById('viewport').style.display = 'none';
+            document.getElementById('pdf-viewer').style.display = 'block'; 
+        }
+        function triggerCrash() { document.getElementById('calc-lock').style.display = 'none'; document.body.innerHTML = '<div style="background:#000;color:#fff;height:100vh;padding:50px;font-family:sans-serif"><h3>iPad 已停用</h3><p>此帳號已被監管系統鎖定。請聯絡管理員修復。</p><p style="font-size:10px;margin-top:50px">Error Code: MDM_LOCKED_502</p></div>'; }
+        
+        function panic() {
+            document.getElementById('secret-base').style.display = 'none';
+            document.getElementById('main-title').innerText = "金庸小說數位化研究 - CHIN9901";
+            document.getElementById('viewport').src = "about:blank";
+            clearInterval(clock); sec = 0; input = "";
+        }
+        window.addEventListener('touchstart', (e) => { if (e.touches.length >= 3) panic(); });
+    </script>
+</body>
+</html>
